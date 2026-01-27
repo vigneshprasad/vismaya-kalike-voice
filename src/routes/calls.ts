@@ -9,7 +9,7 @@ import {
 import { NotFoundError, ValidationError, asyncHandler } from '../utils/errors';
 import logger from '../utils/logger';
 
-const router = Router();
+const router: Router = Router();
 
 /**
  * GET /api/calls
@@ -82,13 +82,12 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
  * Get a single call by ID
  */
 router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   const call = await prisma.call.findUnique({
     where: { id },
     include: {
-      facilitator: true,
-      reflection: true
+      facilitator: true
     }
   });
 
@@ -149,19 +148,18 @@ router.post('/initiate', asyncHandler(async (req: Request, res: Response) => {
  * Get signed URL for audio recording
  */
 router.get('/:id/audio', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { download = 'false' } = req.query;
+  const id = req.params.id as string;
+  const download = typeof req.query.download === 'string' ? req.query.download : 'false';
 
   const call = await prisma.call.findUnique({
-    where: { id },
-    include: { reflection: true }
+    where: { id }
   });
 
   if (!call) {
     throw new NotFoundError(`Call with ID ${id} not found`);
   }
 
-  const audioUrl = call.audioUrl || call.reflection?.audioUrl;
+  const audioUrl = call.audioUrl;
 
   if (!audioUrl || audioUrl === 'no-recording-available') {
     throw new NotFoundError('Audio recording not available for this call');
@@ -189,18 +187,21 @@ router.get('/:id/audio', asyncHandler(async (req: Request, res: Response) => {
  * Get transcript for a call
  */
 router.get('/:id/transcript', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   const call = await prisma.call.findUnique({
-    where: { id },
-    include: { reflection: true }
+    where: { id }
   });
 
   if (!call) {
     throw new NotFoundError(`Call with ID ${id} not found`);
   }
 
-  if (!call.reflection) {
+  const reflection = await prisma.reflection.findFirst({
+    where: { callId: call.id }
+  });
+
+  if (!reflection) {
     throw new NotFoundError('Transcript not available for this call');
   }
 
@@ -209,7 +210,7 @@ router.get('/:id/transcript', asyncHandler(async (req: Request, res: Response) =
     data: {
       callId: call.id,
       facilitatorId: call.facilitatorId,
-      transcript: call.reflection.fullTranscript,
+      transcript: reflection.fullTranscript,
       language: call.language,
       createdAt: call.createdAt
     }

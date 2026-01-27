@@ -3,20 +3,18 @@ import prisma from '../config/database';
 import storageService from '../services/storage';
 import { NotFoundError, asyncHandler } from '../utils/errors';
 
-const router = Router();
+const router: Router = Router();
 
 /**
  * GET /api/reflections
  * List all reflections
  */
 router.get('/', asyncHandler(async (req: Request, res: Response) => {
-  const {
-    facilitatorId,
-    theme,
-    tone,
-    limit = '50',
-    offset = '0'
-  } = req.query;
+  const facilitatorId = typeof req.query.facilitatorId === 'string' ? req.query.facilitatorId : undefined;
+  const theme = typeof req.query.theme === 'string' ? req.query.theme : undefined;
+  const tone = typeof req.query.tone === 'string' ? req.query.tone : undefined;
+  const limit = typeof req.query.limit === 'string' ? req.query.limit : '50';
+  const offset = typeof req.query.offset === 'string' ? req.query.offset : '0';
 
   const where: any = {};
 
@@ -80,7 +78,7 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
  * Get a single reflection by ID
  */
 router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   const reflection = await prisma.reflection.findUnique({
     where: { id },
@@ -105,8 +103,8 @@ router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
  * Get signed URL for reflection audio
  */
 router.get('/:id/audio', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { download = 'false' } = req.query;
+  const id = req.params.id as string;
+  const download = typeof req.query.download === 'string' ? req.query.download : 'false';
 
   const reflection = await prisma.reflection.findUnique({
     where: { id }
@@ -141,7 +139,9 @@ router.get('/:id/audio', asyncHandler(async (req: Request, res: Response) => {
  * Get theme distribution across all reflections
  */
 router.get('/themes/summary', asyncHandler(async (req: Request, res: Response) => {
-  const { facilitatorId, startDate, endDate } = req.query;
+  const facilitatorId = typeof req.query.facilitatorId === 'string' ? req.query.facilitatorId : undefined;
+  const startDate = typeof req.query.startDate === 'string' ? req.query.startDate : undefined;
+  const endDate = typeof req.query.endDate === 'string' ? req.query.endDate : undefined;
 
   const where: any = {};
 
@@ -193,7 +193,9 @@ router.get('/themes/summary', asyncHandler(async (req: Request, res: Response) =
  * Export reflections as JSON
  */
 router.get('/export', asyncHandler(async (req: Request, res: Response) => {
-  const { facilitatorId, startDate, endDate } = req.query;
+  const facilitatorId = typeof req.query.facilitatorId === 'string' ? req.query.facilitatorId : undefined;
+  const startDate = typeof req.query.startDate === 'string' ? req.query.startDate : undefined;
+  const endDate = typeof req.query.endDate === 'string' ? req.query.endDate : undefined;
 
   const where: any = {};
 

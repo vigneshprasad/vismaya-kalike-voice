@@ -8,7 +8,7 @@ import { handleError } from '../utils/errors';
 /**
  * Main webhook handler for all Vapi events
  */
-export async function handleVapiWebhook(req: Request, res: Response) {
+export async function handleVapiWebhook(req: Request, res: Response): Promise<void> {
   const event = req.body;
 
   try {
@@ -23,7 +23,8 @@ export async function handleVapiWebhook(req: Request, res: Response) {
         break;
 
       case 'function-call':
-        return await handleFunctionCall(event, res);
+        await handleFunctionCall(event, res);
+        return;
 
       case 'call-ended':
         await handleCallEnded(event);
@@ -48,7 +49,7 @@ export async function handleVapiWebhook(req: Request, res: Response) {
       error: error.message,
       stack: error.stack
     });
-    return handleError(error, res);
+    handleError(error, res);
   }
 }
 

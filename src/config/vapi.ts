@@ -116,7 +116,7 @@ class VapiClient {
     }
   }
 
-  verifyWebhookSignature(payload: string, signature: string): boolean {
+  verifyWebhookSignature(_payload: string, _signature: string): boolean {
     // TODO: Implement webhook signature verification
     // Vapi uses HMAC-SHA256 with the webhook secret
     const webhookSecret = process.env.VAPI_WEBHOOK_SECRET;

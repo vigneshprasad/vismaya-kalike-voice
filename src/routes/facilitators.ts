@@ -3,25 +3,22 @@ import prisma from '../config/database';
 import {
   CreateFacilitatorSchema,
   UpdateFacilitatorSchema,
-  validateData,
   safeValidateData
 } from '../utils/validation';
-import { handleError, NotFoundError, ValidationError, ConflictError, asyncHandler } from '../utils/errors';
+import { NotFoundError, ValidationError, ConflictError, asyncHandler } from '../utils/errors';
 import logger from '../utils/logger';
 
-const router = Router();
+const router: Router = Router();
 
 /**
  * GET /api/facilitators
  * List all facilitators
  */
 router.get('/', asyncHandler(async (req: Request, res: Response) => {
-  const {
-    isActive,
-    primaryLanguage,
-    limit = '50',
-    offset = '0'
-  } = req.query;
+  const isActive = typeof req.query.isActive === 'string' ? req.query.isActive : undefined;
+  const primaryLanguage = typeof req.query.primaryLanguage === 'string' ? req.query.primaryLanguage : undefined;
+  const limit = typeof req.query.limit === 'string' ? req.query.limit : '50';
+  const offset = typeof req.query.offset === 'string' ? req.query.offset : '0';
 
   const where: any = {};
 
@@ -68,7 +65,7 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
  * Get a single facilitator by ID
  */
 router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   const facilitator = await prisma.facilitator.findUnique({
     where: { id },
@@ -145,7 +142,7 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
  * Update a facilitator
  */
 router.patch('/:id', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   // Validate request body
   const validationResult = safeValidateData(UpdateFacilitatorSchema, req.body);
@@ -198,7 +195,7 @@ router.patch('/:id', asyncHandler(async (req: Request, res: Response) => {
  * Deactivate a facilitator (soft delete)
  */
 router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   const facilitator = await prisma.facilitator.findUnique({
     where: { id }
@@ -233,8 +230,9 @@ router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
  * Get all calls for a facilitator
  */
 router.get('/:id/calls', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { limit = '50', offset = '0' } = req.query;
+  const id = req.params.id as string;
+  const limit = typeof req.query.limit === 'string' ? req.query.limit : '50';
+  const offset = typeof req.query.offset === 'string' ? req.query.offset : '0';
 
   const facilitator = await prisma.facilitator.findUnique({
     where: { id }
@@ -273,8 +271,9 @@ router.get('/:id/calls', asyncHandler(async (req: Request, res: Response) => {
  * Get all reflections for a facilitator
  */
 router.get('/:id/reflections', asyncHandler(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { limit = '50', offset = '0' } = req.query;
+  const id = req.params.id as string;
+  const limit = typeof req.query.limit === 'string' ? req.query.limit : '50';
+  const offset = typeof req.query.offset === 'string' ? req.query.offset : '0';
 
   const facilitator = await prisma.facilitator.findUnique({
     where: { id }

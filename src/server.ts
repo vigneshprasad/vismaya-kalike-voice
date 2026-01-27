@@ -11,7 +11,7 @@ import callsRouter from './routes/calls';
 import reflectionsRouter from './routes/reflections';
 import { handleVapiWebhook } from './webhooks/vapi.handler';
 
-const app = express();
+const app: express.Express = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
@@ -37,7 +37,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // Health check endpoint
-app.get('/health', (req: Request, res: Response) => {
+app.get('/health', (_req: Request, res: Response) => {
   res.json({
     success: true,
     status: 'healthy',
@@ -68,7 +68,7 @@ app.use((req: Request, res: Response) => {
 });
 
 // Global error handler
-app.use((error: Error, req: Request, res: Response, next: NextFunction) => {
+app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
   return handleError(error, res);
 });
 
