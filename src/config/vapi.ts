@@ -47,12 +47,15 @@ class VapiClient {
     metadata?: Record<string, any>;
   }) {
     try {
+      const serverUrl = process.env.API_BASE_URL || 'https://vismaya-kalike-voice-production.up.railway.app';
+
       const response = await this.client.post('/call', {
         assistantId: params.assistant.id || undefined,
         assistant: params.assistant.id ? undefined : params.assistant,
         phoneNumberId: this.phoneNumberId,
         customer: params.customer,
-        metadata: params.metadata
+        metadata: params.metadata,
+        serverUrl: `${serverUrl}/api/webhooks/vapi`
       });
 
       logger.info('Vapi call created:', {
