@@ -1,0 +1,99 @@
+// Prisma Schema for Vika Voice Agent
+// Database schema for managing facilitators, calls, and reflections
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Facilitator {
+  id              String   @id @default(uuid())
+  name            String
+  phoneNumber     String   @unique
+  primaryLanguage String   // "kannada", "hindi", "english", "tamil"
+  preferredLLM    String   @default("gpt-4") // "gpt-4" or "gemini"
+  timezone        String   @default("Asia/Kolkata")
+  preferredCallTime String @default("19:00") // 7 PM default
+  centerLocation  String
+  isActive        Boolean  @default(true)
+  consentGiven    Boolean  @default(false)
+  enrolledAt      DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  calls           Call[]
+  reflections     Reflection[]
+
+  @@index([phoneNumber])
+  @@index([isActive])
+}
+
+model Call {
+  id              String    @id @default(uuid())
+  facilitatorId   String
+  facilitator     Facilitator @relation(fields: [facilitatorId], references: [id], onDelete: Cascade)
+
+  vapiCallId      String    @unique
+  status          String    // "initiated", "in-progress", "completed", "failed", "no-answer"
+  language        String
+  llmProvider     String    // "gpt-4" or "gemini" - track which model was used
+
+  startedAt       DateTime?
+  endedAt         DateTime?
+  durationSeconds Int?
+  costUsd         Decimal?  @db.Decimal(10, 4)
+
+  audioUrl        String?   // AWS S3 URL
+  transcriptUrl   String?
+
+  errorMessage    String?
+  createdAt       DateTime  @default(now())
+
+  reflection      Reflection?
+
+  @@index([facilitatorId])
+  @@index([vapiCallId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Reflection {
+  id              String    @id @default(uuid())
+  facilitatorId   String
+  facilitator     Facilitator @relation(fields: [facilitatorId], references: [id], onDelete: Cascade)
+
+  callId          String    @unique
+  call            Call      @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  // Raw data
+  fullTranscript  String    @db.Text
+  audioUrl        String
+
+  // AI-extracted insights
+  summary         String    @db.Text  // 2-3 paragraph summary
+  keyThemes       String[]  // ["child autonomy", "community engagement", etc.]
+  emotionalTone   String    // "joyful", "concerned", "reflective", etc.
+  childrenMentioned String[] // Anonymous references like "Child A", "Child B"
+
+  // Structured data (optional, may be null if not discussed)
+  attendanceCount Int?
+  challengesFaced String?   @db.Text
+  successStories  String?   @db.Text
+  experimentsTried String?  @db.Text
+
+  createdAt       DateTime  @default(now())
+
+  @@index([facilitatorId])
+  @@index([callId])
+  @@index([createdAt])
+}
+
+model SystemConfig {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
