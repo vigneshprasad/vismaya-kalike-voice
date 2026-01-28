@@ -23,6 +23,9 @@ interface AssistantConfig {
   silenceTimeoutSeconds: number;
   maxDurationSeconds: number;
   backgroundSound: string;
+  server?: {
+    url: string;
+  };
   functions?: any[];
 }
 
